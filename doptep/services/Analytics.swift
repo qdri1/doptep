@@ -91,6 +91,10 @@ enum AnalyticsEvent {
     static let notificationPermissionResult = "notification_permission_result"
 
     // Games
+    /// Add-game form: opened / blocked by an empty required field / closed without creating.
+    static let addGameOpened = "add_game_opened"
+    static let addGameValidationFailed = "add_game_validation_failed"
+    static let addGameClosed = "add_game_closed"
     static let gameCreated = "game_created"
     static let gameOpened = "game_opened"
     static let matchStarted = "match_started"

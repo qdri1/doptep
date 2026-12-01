@@ -42,6 +42,12 @@ final class AddGameViewModel: ObservableObject {
     @Published var effect: AddGameEffect? = nil
     @Published var snackbarMessage: String? = nil
 
+    // The view model may be recreated by navigationDestination, so open/close are tracked
+    // from the screen's onAppear/onDisappear and guarded by these flags.
+    private var didTrackOpened = false
+    private var didTrackClosed = false
+    private var didCreateGame = false
+
     private var gameUiModel: GameUiModel? = nil
     private var teamUiModelList: [TeamUiModel] = []
     private var playerUiModelList: [[PlayerUiModel]] = []
@@ -66,6 +72,19 @@ final class AddGameViewModel: ObservableObject {
         screenStateType = gameId == nil ? .add : .update
         initializeTeamData()
         fetchGame()
+    }
+
+    func onScreenAppeared() {
+        guard screenStateType == .add, !didTrackOpened else { return }
+        didTrackOpened = true
+        Analytics.shared.track(AnalyticsEvent.addGameOpened)
+    }
+
+    /// Covers the back button and the swipe-back gesture alike.
+    func onScreenDisappeared() {
+        guard screenStateType == .add, didTrackOpened, !didCreateGame, !didTrackClosed else { return }
+        didTrackClosed = true
+        Analytics.shared.track(AnalyticsEvent.addGameClosed)
     }
 
     private func initializeTeamData() {
@@ -309,6 +328,7 @@ final class AddGameViewModel: ObservableObject {
 
             try gameRepository.saveContext()
 
+            didCreateGame = true
             Analytics.shared.track(AnalyticsEvent.gameCreated, [
                 AnalyticsParam.teamQuantity: teamQuantityState.rawValue,
                 AnalyticsParam.gameFormat: gameFormatState.rawValue,
@@ -564,18 +584,25 @@ final class AddGameViewModel: ObservableObject {
 
     private func checkRequiredFields() -> Bool {
         if gameNameFieldState.isEmpty {
-            snackbarMessage = NSLocalizedString("game_name_empty_text", comment: "")
+            failValidation(message: "game_name_empty_text", field: "game_name")
             return false
         }
         if timeInMinuteFieldState.isEmpty {
-            snackbarMessage = NSLocalizedString("game_time_empty_text", comment: "")
+            failValidation(message: "game_time_empty_text", field: "time")
             return false
         }
         if teamNameFields.contains(where: { $0.isEmpty }) {
-            snackbarMessage = NSLocalizedString("team_name_empty_text", comment: "")
+            failValidation(message: "team_name_empty_text", field: "team_name")
             return false
         }
         return true
+    }
+
+    private func failValidation(message key: String, field: String) {
+        snackbarMessage = NSLocalizedString(key, comment: "")
+        if screenStateType == .add {
+            Analytics.shared.track(AnalyticsEvent.addGameValidationFailed, [AnalyticsParam.reason: field])
+        }
     }
 }
 

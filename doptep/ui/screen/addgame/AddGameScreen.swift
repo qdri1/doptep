@@ -100,6 +100,8 @@ struct AddGameScreen: View {
             GameRulesSheet(rules: currentRules, selectedRule: viewModel.gameRuleState)
         }
         .snackbar(message: $viewModel.snackbarMessage)
+        .onAppear { viewModel.onScreenAppeared() }
+        .onDisappear { viewModel.onScreenDisappeared() }
         .onChange(of: viewModel.effect) { _, effect in
             handleEffect(effect)
         }
