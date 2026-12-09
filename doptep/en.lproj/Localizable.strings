@@ -505,6 +505,7 @@
 
 /* Defaults for an empty add-game form: game name with today's date, team name by its color */
 "game_default_name" = "Game %@";
+"player_default_name" = "%@ Player";
 "team_color_red" = "Reds";
 "team_color_blue" = "Blues";
 "team_color_green" = "Greens";

@@ -628,6 +628,20 @@ final class AddGameViewModel: ObservableObject {
                 usedDefaults = true
             }
         }
+        for index in playersTextFields.indices
+        where playersTextFields[index].allSatisfy({ $0.trimmingCharacters(in: .whitespaces).isEmpty }) {
+            let teamName = index < teamNameFields.count ? teamNameFields[index].trimmingCharacters(in: .whitespaces) : ""
+            let playerName = String(format: NSLocalizedString("player_default_name", comment: ""), teamName)
+            if playersTextFields[index].isEmpty {
+                playersTextFields[index].append(playerName)
+                if index < playersNumberFields.count {
+                    playersNumberFields[index].append("")
+                }
+            } else {
+                playersTextFields[index][0] = playerName
+            }
+            usedDefaults = true
+        }
     }
 
     private func checkRequiredFields() -> Bool {

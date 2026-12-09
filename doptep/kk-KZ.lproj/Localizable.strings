@@ -505,6 +505,7 @@
 
 /* Defaults for an empty add-game form: game name with today's date, team name by its color */
 "game_default_name" = "Ойын, %@";
+"player_default_name" = "%@ Ойыншы";
 "team_color_red" = "Қызылдар";
 "team_color_blue" = "Көктер";
 "team_color_green" = "Жасылдар";
