@@ -22,6 +22,7 @@ enum GameEffect: Hashable, Identifiable, Equatable {
     case showGoBackConfirmationBottomSheet
     case showGameInfoBottomSheet
     case openActivationScreen
+    case openLimitPaywall
     case showBestPlayersBottomSheet(bestPlayers: [BestPlayerUiModel])
     case showChampionsBottomSheet(champions: ChampionsUiModel)
     case showGameHistorySheet(history: [GameHistoryEntryUiModel])
@@ -45,6 +46,7 @@ enum GameEffect: Hashable, Identifiable, Equatable {
         case .showGoBackConfirmationBottomSheet: return "showGoBackConfirmationBottomSheet"
         case .showGameInfoBottomSheet: return "showGameInfoBottomSheet"
         case .openActivationScreen: return "openActivationScreen"
+        case .openLimitPaywall: return "openLimitPaywall"
         case .showBestPlayersBottomSheet: return "showBestPlayersBottomSheet"
         case .showChampionsBottomSheet: return "showChampionsBottomSheet"
         case .showGameHistorySheet: return "showGameHistorySheet"

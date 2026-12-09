@@ -155,6 +155,7 @@ enum AnalyticsSource {
     static let onboarding = "onboarding"
     static let settings = "settings"
     static let limit = "limit"
+    static let limitAuto = "limit_auto"
     static let game = "game"
     static let results = "results"
 }

@@ -39,6 +39,7 @@ struct GameScreen: View {
     @State private var showSoundSettingsScreen = false
     @State private var showActivationScreen = false
     @State private var showPaywall = false
+    @State private var paywallSourceOverride: String? = nil
     @State private var pendingActivationAfterPaywall = false
     @State private var gameResultsGameId: UUID?
     @State private var showLeftTeamChangeDropdown = false
@@ -356,7 +357,7 @@ struct GameScreen: View {
                 SoundSettingsScreen()
             }
             .navigationDestination(isPresented: $showPaywall) {
-                PaywallScreen(source: viewModel.uiState.uiLimited ? AnalyticsSource.limit : AnalyticsSource.game) {
+                PaywallScreen(source: paywallSourceOverride ?? (viewModel.uiState.uiLimited ? AnalyticsSource.limit : AnalyticsSource.game)) {
                     pendingActivationAfterPaywall = true
                     showPaywall = false
                 }
@@ -1400,6 +1401,10 @@ struct GameScreen: View {
         case .showGameInfoBottomSheet:
             showGameInfoSheet = true
         case .openActivationScreen:
+            paywallSourceOverride = nil
+            showPaywall = true
+        case .openLimitPaywall:
+            paywallSourceOverride = AnalyticsSource.limitAuto
             showPaywall = true
         case .showBestPlayersBottomSheet(let bestPlayers):
             currentBestPlayers = bestPlayers

@@ -89,6 +89,7 @@ final class GameViewModel: ObservableObject {
 
     private var isGameOpenedTracked = false
     private var isLimitReachedTracked = false
+    private var isBillingStateInitialized = false
 
     deinit {
         lifecycleObservers.forEach { NotificationCenter.default.removeObserver($0) }
@@ -957,6 +958,7 @@ final class GameViewModel: ObservableObject {
         let billingType = BillingManager.shared.getCurrentBillingType()
         let teamQuantity = uiState.gameUiModel?.teamQuantity
         let gameCount = uiState.liveGameUiModel?.gameCount ?? 0
+        let wasLimited = uiState.uiLimited
         uiState.billingType = billingType
         let uiLimited: Bool
         if billingType == .limited {
@@ -974,6 +976,20 @@ final class GameViewModel: ObservableObject {
             trackGameEvent(AnalyticsEvent.limitReached, [
                 AnalyticsParam.matchesPlayed: gameCount,
             ])
+        }
+        
+        if isBillingStateInitialized && !wasLimited && uiLimited {
+            showLimitPaywall()
+        }
+        if uiState.liveGameUiModel != nil {
+            isBillingStateInitialized = true
+        }
+    }
+
+    private func showLimitPaywall() {
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            self.effect = .openLimitPaywall
         }
     }
 
