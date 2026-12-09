@@ -442,7 +442,7 @@
 "paywall_title" = "Dop Tep Premium";
 "paywall_subtitle" = "Статистика игроков, озвучка голов, лучшие игроки и чемпионы — без ограничений";
 "paywall_badge_best" = "Лучший выбор";
-"paywall_badge_one_time" = "Без подписки";
+"paywall_desc_one_day" = "Доиграйте сегодня без ограничений";
 "paywall_badge_save" = "Экономия %d%%";
 "paywall_per_month" = "≈ %@ в месяц";
 "paywall_period_month" = "в месяц";

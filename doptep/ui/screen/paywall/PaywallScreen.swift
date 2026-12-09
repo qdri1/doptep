@@ -162,17 +162,6 @@ struct PaywallScreen: View {
         ) { viewModel.onPlanSelected(.yearly) }
 
         PaywallPlanCard(
-            title: NSLocalizedString("activation_plan_3", comment: ""),
-            subtitle: NSLocalizedString("activation_plan_desc_lifetime", comment: ""),
-            price: viewModel.price(for: .unlimited),
-            period: NSLocalizedString("paywall_period_forever", comment: ""),
-            badge: NSLocalizedString("paywall_badge_one_time", comment: ""),
-            badgeHighlighted: false,
-            isSelected: viewModel.selectedPlan == .unlimited,
-            isLoading: viewModel.isLoadingProducts
-        ) { viewModel.onPlanSelected(.unlimited) }
-
-        PaywallPlanCard(
             title: NSLocalizedString("activation_plan_1", comment: ""),
             subtitle: NSLocalizedString("activation_plan_desc_subscribe", comment: ""),
             price: viewModel.price(for: .monthly),
@@ -184,13 +173,22 @@ struct PaywallScreen: View {
         if viewModel.showOneDay {
             PaywallPlanCard(
                 title: NSLocalizedString("activation_plan_4", comment: ""),
-                subtitle: NSLocalizedString("activation_plan_desc_lifetime", comment: ""),
+                subtitle: NSLocalizedString(viewModel.isFromLimit ? "paywall_desc_one_day" : "activation_plan_desc_lifetime", comment: ""),
                 price: viewModel.price(for: .oneday),
                 period: NSLocalizedString("paywall_period_day", comment: ""),
                 isSelected: viewModel.selectedPlan == .oneday,
                 isLoading: viewModel.isLoadingProducts
             ) { viewModel.onPlanSelected(.oneday) }
         }
+
+        PaywallPlanCard(
+            title: NSLocalizedString("activation_plan_3", comment: ""),
+            subtitle: NSLocalizedString("activation_plan_desc_lifetime", comment: ""),
+            price: viewModel.price(for: .unlimited),
+            period: NSLocalizedString("paywall_period_forever", comment: ""),
+            isSelected: viewModel.selectedPlan == .unlimited,
+            isLoading: viewModel.isLoadingProducts
+        ) { viewModel.onPlanSelected(.unlimited) }
     }
 
     private func sectionTitle(_ key: String) -> some View {

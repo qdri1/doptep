@@ -442,7 +442,7 @@
 "paywall_title" = "Dop Tep Premium";
 "paywall_subtitle" = "Ойыншылар статистикасы, голдарды дыбыстау, үздік ойыншылар мен чемпиондар — бәрі шектеусіз";
 "paywall_badge_best" = "Ең тиімді";
-"paywall_badge_one_time" = "Жазылымсыз";
+"paywall_desc_one_day" = "Бүгінгі ойынды шектеусіз аяқтаңыз";
 "paywall_badge_save" = "Үнемдеу %d%%";
 "paywall_per_month" = "Айына ≈ %@";
 "paywall_period_month" = "айына";

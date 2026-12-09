@@ -442,7 +442,7 @@
 "paywall_title" = "Dop Tep Premium";
 "paywall_subtitle" = "Player stats, goal voice-overs, best players and champions — no limits";
 "paywall_badge_best" = "Best value";
-"paywall_badge_one_time" = "No subscription";
+"paywall_desc_one_day" = "Finish today's game without limits";
 "paywall_badge_save" = "Save %d%%";
 "paywall_per_month" = "≈ %@ per month";
 "paywall_period_month" = "per month";

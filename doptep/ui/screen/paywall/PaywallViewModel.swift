@@ -26,11 +26,15 @@ final class PaywallViewModel: ObservableObject {
     private let source: String
     private var isPaywallViewTracked = false
 
+    var isFromLimit: Bool {
+        source == AnalyticsSource.limit || source == AnalyticsSource.limitAuto
+    }
+
     init(showOneDay: Bool = true, source: String) {
         self.showOneDay = showOneDay
         self.source = source
         
-        if showOneDay && (source == AnalyticsSource.limit || source == AnalyticsSource.limitAuto) {
+        if showOneDay && isFromLimit {
             selectedPlan = .oneday
         }
     }
