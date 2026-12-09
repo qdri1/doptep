@@ -132,6 +132,7 @@ enum AnalyticsParam {
     static let matchMinutes = "match_minutes"
     static let rule = "rule"
     static let pitchSurface = "pitch_surface"
+    static let usedDefaults = "used_defaults"
     static let matchesPlayed = "matches_played"
     static let matchNumber = "match_number"
     static let result = "result"

@@ -502,3 +502,15 @@
 "language_request_send" = "Send";
 "language_request_cancel" = "Cancel";
 "language_request_thanks" = "Thank you! We will consider your request.";
+
+/* Defaults for an empty add-game form: game name with today's date, team name by its color */
+"game_default_name" = "Game %@";
+"team_color_red" = "Reds";
+"team_color_blue" = "Blues";
+"team_color_green" = "Greens";
+"team_color_light_green" = "Light Greens";
+"team_color_orange" = "Oranges";
+"team_color_yellow" = "Yellows";
+"team_color_black" = "Blacks";
+"team_color_white" = "Whites";
+"team_color_grey" = "Greys";

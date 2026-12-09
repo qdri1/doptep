@@ -44,6 +44,7 @@ final class AddGameViewModel: ObservableObject {
 
     // The view model may be recreated by navigationDestination, so open/close are tracked
     // from the screen's onAppear/onDisappear and guarded by these flags.
+    private var usedDefaults = false
     private var didTrackOpened = false
     private var didTrackClosed = false
     private var didCreateGame = false
@@ -243,6 +244,9 @@ final class AddGameViewModel: ObservableObject {
     }
 
     private func onFinishClicked() {
+        if screenStateType == .add {
+            applyDefaults()
+        }
         guard checkRequiredFields() else { return }
 
         Task {
@@ -335,6 +339,7 @@ final class AddGameViewModel: ObservableObject {
                 AnalyticsParam.matchMinutes: gameModel.timeInMinutes,
                 AnalyticsParam.rule: analyticsValue(gameRuleState),
                 AnalyticsParam.pitchSurface: analyticsValue(pitchSurfaceState),
+                AnalyticsParam.usedDefaults: usedDefaults,
             ])
 
             effect = .openGameScreen(gameId: newGameId)
@@ -579,6 +584,49 @@ final class AddGameViewModel: ObservableObject {
             effect = .closeScreenWithResult
         } catch {
             snackbarMessage = "Error updating game"
+        }
+    }
+
+    // MARK: - Defaults for empty fields
+
+    /// Default game name, e.g. "Игра 9 декабря", in the app's language.
+    var defaultGameName: String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: UserDefaults.standard.string(forKey: "app_language") ?? "kk-KZ")
+        formatter.setLocalizedDateFormatFromTemplate("d MMMM")
+        return String(format: NSLocalizedString("game_default_name", comment: ""), formatter.string(from: Date()))
+    }
+
+    var defaultTimeText: String { String(defaultTimeInMinutes) }
+
+    /// Each team is named by its color ("Красные"); a repeated color gets a number ("Красные 2").
+    var defaultTeamNames: [String] {
+        var seen: [String: Int] = [:]
+        return teamColors.map { color in
+            let name = NSLocalizedString(color.localizationKey, comment: "")
+            let count = (seen[name] ?? 0) + 1
+            seen[name] = count
+            return count == 1 ? name : "\(name) \(count)"
+        }
+    }
+
+    /// New games aren't blocked by empty fields: most new users left the game or team name empty
+    /// and dropped off at the validation message. Names can be changed later in the game's settings.
+    private func applyDefaults() {
+        if gameNameFieldState.trimmingCharacters(in: .whitespaces).isEmpty {
+            gameNameFieldState = defaultGameName
+            usedDefaults = true
+        }
+        if timeInMinuteFieldState.trimmingCharacters(in: .whitespaces).isEmpty {
+            timeInMinuteFieldState = defaultTimeText
+            usedDefaults = true
+        }
+        let defaults = defaultTeamNames
+        for index in teamNameFields.indices where teamNameFields[index].trimmingCharacters(in: .whitespaces).isEmpty {
+            if index < defaults.count {
+                teamNameFields[index] = defaults[index]
+                usedDefaults = true
+            }
         }
     }
 

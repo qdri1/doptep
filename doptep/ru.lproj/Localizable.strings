@@ -502,3 +502,15 @@
 "language_request_send" = "Отправить";
 "language_request_cancel" = "Отмена";
 "language_request_thanks" = "Спасибо! Мы учтём ваш запрос.";
+
+/* Defaults for an empty add-game form: game name with today's date, team name by its color */
+"game_default_name" = "Игра %@";
+"team_color_red" = "Красные";
+"team_color_blue" = "Синие";
+"team_color_green" = "Зелёные";
+"team_color_light_green" = "Салатовые";
+"team_color_orange" = "Оранжевые";
+"team_color_yellow" = "Жёлтые";
+"team_color_black" = "Чёрные";
+"team_color_white" = "Белые";
+"team_color_grey" = "Серые";

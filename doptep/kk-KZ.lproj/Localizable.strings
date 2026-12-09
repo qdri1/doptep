@@ -502,3 +502,15 @@
 "language_request_send" = "Жіберу";
 "language_request_cancel" = "Бас тарту";
 "language_request_thanks" = "Рақмет! Сұрауыңызды ескереміз.";
+
+/* Defaults for an empty add-game form: game name with today's date, team name by its color */
+"game_default_name" = "Ойын, %@";
+"team_color_red" = "Қызылдар";
+"team_color_blue" = "Көктер";
+"team_color_green" = "Жасылдар";
+"team_color_light_green" = "Ашық жасылдар";
+"team_color_orange" = "Қызғылт сарылар";
+"team_color_yellow" = "Сарылар";
+"team_color_black" = "Қаралар";
+"team_color_white" = "Ақтар";
+"team_color_grey" = "Сұрлар";
