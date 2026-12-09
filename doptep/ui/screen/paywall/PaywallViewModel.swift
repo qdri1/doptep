@@ -29,6 +29,10 @@ final class PaywallViewModel: ObservableObject {
     init(showOneDay: Bool = true, source: String) {
         self.showOneDay = showOneDay
         self.source = source
+        
+        if showOneDay && (source == AnalyticsSource.limit || source == AnalyticsSource.limitAuto) {
+            selectedPlan = .oneday
+        }
     }
 
     // MARK: - Prices
