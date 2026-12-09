@@ -127,9 +127,11 @@ struct SettingsScreen: View {
             showLanguageSelection = true
 
         case .share:
+            Analytics.shared.track(AnalyticsEvent.shareTapped)
             showShareSheet = true
 
         case .openAppStore:
+            Analytics.shared.track(AnalyticsEvent.rateTapped)
             if let url = URL(string: appStoreUrl) {
                 UIApplication.shared.open(url)
             }
