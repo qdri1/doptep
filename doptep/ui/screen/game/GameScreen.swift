@@ -415,7 +415,7 @@ struct GameScreen: View {
     }
 
     private var topBar: some View {
-        HStack {
+        HStack(spacing: 12) {
             Button {
                 viewModel.send(.onBackClicked)
             } label: {
@@ -427,13 +427,45 @@ struct GameScreen: View {
             Text(viewModel.uiState.gameUiModel?.name ?? "")
                 .font(.titleMedium)
                 .foregroundColor(AppColor.onSurface)
-                .frame(maxWidth: .infinity)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
 
-            Spacer()
-                .frame(width: 24)
+            if viewModel.uiState.billingType.isPremium {
+                premiumBadge
+            }
         }
         .padding()
         .background(AppColor.surface)
+        .animation(.spring(), value: viewModel.uiState.billingType.isPremium)
+    }
+
+    private var premiumBadge: some View {
+        Button {
+            viewModel.send(.onPremiumBadgeClicked)
+        } label: {
+            HStack(spacing: 4) {
+                Image(systemName: "checkmark.seal.fill")
+                    .font(.system(size: 14))
+                    .symbolRenderingMode(.palette)
+                    .foregroundStyle(PaywallColor.greenDark, PaywallColor.gold)
+                Text("Premium")
+                    .font(.custom("Montserrat-SemiBold", size: 12))
+                    .foregroundColor(.white)
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(
+                LinearGradient(
+                    colors: [PaywallColor.green, PaywallColor.greenDark],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            )
+            .clipShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .fixedSize()
+        .transition(.scale.combined(with: .opacity))
     }
 
     /// Shared pitch-card shell (gradient, grass stripes, rounded border,
@@ -1406,6 +1438,8 @@ struct GameScreen: View {
         case .openLimitPaywall:
             paywallSourceOverride = AnalyticsSource.limitAuto
             showPaywall = true
+        case .openActivatedScreen:
+            showActivationScreen = true
         case .showBestPlayersBottomSheet(let bestPlayers):
             currentBestPlayers = bestPlayers
             showBestPlayersSheet = true

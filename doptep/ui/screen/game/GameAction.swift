@@ -35,4 +35,5 @@ enum GameAction {
     case onLiveGameResultClicked(liveGameResultUiModel: LiveGameResultUiModel)
     case onSaveLiveGameResultClicked(liveGameResultUiModel: LiveGameResultUiModel, teamGoalsValue: Int)
     case onActivateClicked
+    case onPremiumBadgeClicked
 }

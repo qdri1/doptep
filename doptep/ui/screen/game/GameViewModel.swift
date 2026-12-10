@@ -82,7 +82,8 @@ final class GameViewModel: ObservableObject {
         self.playerHistoryRepository = playerHistoryRepository
         self.gameHistoryRepository = gameHistoryRepository
         self.audioManager = audioManager
-
+        uiState.billingType = BillingManager.shared.getCurrentBillingType()
+        
         fetchGame()
         setupLifecycleObservers()
     }
@@ -204,6 +205,8 @@ final class GameViewModel: ObservableObject {
             } else {
                 effect = .openActivationScreen
             }
+        case .onPremiumBadgeClicked:
+            effect = .openActivatedScreen
         }
     }
 
