@@ -455,34 +455,9 @@ struct GameScreen: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
 
                 // Visual "button": the whole card is the tap target.
-                Text(NSLocalizedString("premium_info_details", comment: ""))
-                    .font(.labelMedium)
-                    .foregroundColor(.white)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 8)
-                    .background(
-                        LinearGradient(
-                            colors: [PaywallColor.green, PaywallColor.greenDark],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .clipShape(Capsule())
-                    .fixedSize()
+                gradientCapsuleLabel(NSLocalizedString("premium_info_details", comment: ""))
             }
-            .padding(16)
-            .background(
-                LinearGradient(
-                    colors: [PaywallColor.gold.opacity(0.28), PaywallColor.gold.opacity(0.08)],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-            )
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .stroke(PaywallColor.gold.opacity(0.7), lineWidth: 1)
-            )
+            .goldCardStyle()
         }
         .buttonStyle(.plain)
         .padding(.horizontal, 16)
@@ -509,6 +484,24 @@ struct GameScreen: View {
         )
         .clipShape(Capsule())
         .fixedSize()
+    }
+
+    /// Green gradient capsule used as a visual button inside the gold cards.
+    private func gradientCapsuleLabel(_ title: String) -> some View {
+        Text(title)
+            .font(.labelMedium)
+            .foregroundColor(.white)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .background(
+                LinearGradient(
+                    colors: [PaywallColor.green, PaywallColor.greenDark],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            )
+            .clipShape(Capsule())
+            .fixedSize()
     }
 
     /// Shared pitch-card shell (gradient, grass stripes, rounded border,
@@ -1032,34 +1025,34 @@ struct GameScreen: View {
         .padding(.horizontal, 16)
     }
 
+    /// Limited-version card, styled like `premiumInfoBlock` (soft gold card + gradient capsule).
+    /// Tapping anywhere on it opens the paywall / activation flow.
     private var activationInfoBlock: some View {
-        VStack {
-            VStack(alignment: .trailing, spacing: 12) {
+        Button {
+            viewModel.send(.onActivateClicked)
+        } label: {
+            VStack(alignment: .leading, spacing: 12) {
                 Text(NSLocalizedString("activation_orange_text", comment: ""))
-                    .font(.bodySmall)
-                    .foregroundColor(AppColor.onSurface)
+                    .font(.labelMedium)
+                    .foregroundColor(PaywallColor.greenDark)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Text(NSLocalizedString("activation_button", comment: ""))
-                    .font(.bodyMedium)
-                    .foregroundColor(AppColor.onSurface)
-                    .padding(12)
-                    .onTapGesture {
-                        viewModel.send(.onActivateClicked)
-                    }
-                Text(viewModel.uiState.gameUiModel?.teamQuantity == .team2
-                     ? NSLocalizedString("activation_green_text_team2", comment: "")
-                     : NSLocalizedString("activation_green_text", comment: ""))
-                    .font(.custom("Montserrat-Medium", size: 12))
-                    .foregroundColor(AppColor.onSurface)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
+
+                HStack(spacing: 12) {
+                    Text(viewModel.uiState.gameUiModel?.teamQuantity == .team2
+                         ? NSLocalizedString("activation_green_text_team2", comment: "")
+                         : NSLocalizedString("activation_green_text", comment: ""))
+                        .font(.custom("Montserrat-Medium", size: 12))
+                        .foregroundColor(PaywallColor.greenDark.opacity(0.7))
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+
+                    gradientCapsuleLabel(NSLocalizedString("activation_button", comment: ""))
+                }
             }
-            .padding(.vertical, 16)
-            .padding(.horizontal, 16)
-            .background(Color(hex: "#FFA500"))
-            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .goldCardStyle()
         }
+        .buttonStyle(.plain)
         .padding(.horizontal, 16)
     }
 
@@ -1710,5 +1703,33 @@ private struct PitchCenterMark: View {
                 .fill(Color.white.opacity(alpha))
                 .frame(width: 1.5)
         }
+    }
+}
+
+// MARK: - Gold card style
+
+private struct GoldCardStyle: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding(16)
+            .background(
+                LinearGradient(
+                    colors: [PaywallColor.gold.opacity(0.28), PaywallColor.gold.opacity(0.08)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(PaywallColor.gold.opacity(0.7), lineWidth: 1)
+            )
+    }
+}
+
+private extension View {
+    /// Soft gold card shared by the premium / limited-version blocks on the game screen.
+    func goldCardStyle() -> some View {
+        modifier(GoldCardStyle())
     }
 }
