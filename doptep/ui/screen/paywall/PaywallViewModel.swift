@@ -26,13 +26,14 @@ final class PaywallViewModel: ObservableObject {
     private let source: String
     private var isPaywallViewTracked = false
 
-    var isFromLimit: Bool {
-        source == AnalyticsSource.limit || source == AnalyticsSource.limitAuto
-    }
+    /// Opened after the free limit was used up: preselects the 1-day plan.
+    let isFromLimit: Bool
 
-    init(showOneDay: Bool = true, source: String) {
+    /// `fromLimit`: the free limit is used up (source now says where exactly, e.g. "teams_table").
+    init(showOneDay: Bool = true, source: String, fromLimit: Bool = false) {
         self.showOneDay = showOneDay
         self.source = source
+        self.isFromLimit = fromLimit || source == AnalyticsSource.limit || source == AnalyticsSource.limitAuto
         
         if showOneDay && isFromLimit {
             selectedPlan = .oneday

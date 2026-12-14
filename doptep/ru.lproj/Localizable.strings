@@ -440,7 +440,7 @@
 
 // MARK: - Paywall
 "paywall_title" = "Dop Tep Premium";
-"paywall_subtitle" = "Статистика игроков, озвучка голов, лучшие игроки и чемпионы — без ограничений";
+"paywall_subtitle" = "Статистика команд и игроков, озвучка голов, лучшие игроки — без ограничений";
 "paywall_badge_best" = "Лучший выбор";
 "paywall_desc_one_day" = "Доиграйте сегодня без ограничений";
 "paywall_badge_save" = "Экономия %d%%";
@@ -455,8 +455,8 @@
 "paywall_legal_text" = "Подписка автоматически продлевается, если не отменена минимум за 24 часа до окончания текущего периода. Оплата будет списана с вашего Apple ID при подтверждении покупки. Управлять подпиской можно в настройках Apple ID.";
 "paywall_privacy" = "Конфиденциальность";
 "activation_plan_4" = "1 день";
-"paywall_feature_results" = "Результаты игроков";
-"paywall_feature_results_desc" = "Доступны результаты всех игроков.";
+"paywall_feature_results" = "Результаты команд и игроков";
+"paywall_feature_results_desc" = "Доступны результаты всех команд и игроков.";
 "paywall_feature_best_players" = "Лучшие игроки";
 "paywall_feature_best_players_desc" = "Мы определим для вас список лучших игроков.";
 "paywall_feature_champions" = "Чемпионы и звания";
@@ -523,3 +523,4 @@
 "team_color_brown" = "Коричневые";
 "team_color_cyan" = "Бирюзовые";
 "premium_info_details" = "Подробнее";
+"team_result_limited_text" = "Результаты команд доступны только в полной версии приложения";

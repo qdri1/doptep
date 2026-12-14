@@ -34,6 +34,7 @@ enum GameAction {
     case onSaveTeamResultClicked(teamResultUiModel: TeamResultUiModel, teamResultValue: Int)
     case onLiveGameResultClicked(liveGameResultUiModel: LiveGameResultUiModel)
     case onSaveLiveGameResultClicked(liveGameResultUiModel: LiveGameResultUiModel, teamGoalsValue: Int)
-    case onActivateClicked
+    /// A locked block was tapped; `source` goes to paywall_viewed.
+    case onLockedBlockClicked(source: String)
     case onPremiumBadgeClicked
 }

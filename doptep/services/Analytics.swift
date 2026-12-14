@@ -162,6 +162,15 @@ enum AnalyticsSource {
     static let limitAuto = "limit_auto"
     static let game = "game"
     static let results = "results"
+
+    // Game screen entry points (where exactly the paywall was opened from).
+    static let activationBlock = "activation_block"
+    static let bestPlayers = "best_players"
+    static let champions = "champions"
+    static let history = "history"
+    static let sounds = "sounds"
+    static let teamsTable = "teams_table"
+    static let playersTable = "players_table"
 }
 
 private enum AnalyticsUserProperty {

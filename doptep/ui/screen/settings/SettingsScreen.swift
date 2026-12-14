@@ -19,8 +19,15 @@ struct SettingsScreen: View {
     @State private var showPaywall = false
     @State private var pendingNavigationAfterPaywall = false
     @State private var showActivationCodeDialog = false
-    @State private var showActivationSuccessAlert = false
-    @State private var showActivationErrorAlert = false
+
+    /// Taps on the version text that open the secret activation code dialog (1 in debug builds for testing).
+    #if DEBUG
+    private static let activationCodeTapCount = 1
+    #else
+    private static let activationCodeTapCount = 7
+    #endif
+    /// Result of the secret activation code (snackbar, like the toast on Android).
+    @State private var snackbarMessage: String?
     @State private var versionTapCount = 0
 
     var body: some View {
@@ -59,7 +66,7 @@ struct SettingsScreen: View {
                     .padding(.top, 12)
                     .onTapGesture {
                         versionTapCount += 1
-                        if versionTapCount >= 7 {
+                        if versionTapCount >= Self.activationCodeTapCount {
                             versionTapCount = 0
                             showActivationCodeDialog = true
                             Analytics.shared.track(AnalyticsEvent.activationCodeDialogOpened)
@@ -106,12 +113,7 @@ struct SettingsScreen: View {
             }
             .presentationDetents([.height(200)])
         }
-        .alert(NSLocalizedString("activation_code_success", comment: ""), isPresented: $showActivationSuccessAlert) {
-            Button("OK", role: .cancel) {}
-        }
-        .alert(NSLocalizedString("activation_code_error", comment: ""), isPresented: $showActivationErrorAlert) {
-            Button("OK", role: .cancel) {}
-        }
+        .snackbar(message: $snackbarMessage)
     }
 
     private func title(for item: SettingsItemType) -> String {
@@ -153,10 +155,10 @@ struct SettingsScreen: View {
             showPaywall = true
 
         case .activationSuccess:
-            showActivationSuccessAlert = true
+            snackbarMessage = NSLocalizedString("activation_code_success", comment: "")
 
         case .activationError:
-            showActivationErrorAlert = true
+            snackbarMessage = NSLocalizedString("activation_code_error", comment: "")
         }
     }
 }
@@ -293,7 +295,12 @@ struct SettingsCustomRow: View {
 
 struct ActivationCodeSheet: View {
     @Environment(\.dismiss) private var dismiss
+    // Debug builds: prefilled with the current code (from Remote Config) to speed up testing.
+    #if DEBUG
+    @State private var code = RemoteConfigManager.shared.activationCode
+    #else
     @State private var code = ""
+    #endif
     let onConfirm: (String) -> Void
 
     var body: some View {

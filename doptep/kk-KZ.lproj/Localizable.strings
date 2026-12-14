@@ -440,7 +440,7 @@
 
 // MARK: - Paywall
 "paywall_title" = "Dop Tep Premium";
-"paywall_subtitle" = "Ойыншылар статистикасы, голдарды дыбыстау, үздік ойыншылар мен чемпиондар — бәрі шектеусіз";
+"paywall_subtitle" = "Командалар мен ойыншылар статистикасы, голдарды дыбыстау, үздік ойыншылар — бәрі шектеусіз";
 "paywall_badge_best" = "Ең тиімді";
 "paywall_desc_one_day" = "Бүгінгі ойынды шектеусіз аяқтаңыз";
 "paywall_badge_save" = "Үнемдеу %d%%";
@@ -455,8 +455,8 @@
 "paywall_legal_text" = "Жазылым ағымдағы кезең аяқталуына кемінде 24 сағат қалғанда тоқтатылмаса, автоматты түрде ұзартылады. Төлем сатып алуды растаған кезде Apple ID есептік жазбаңыздан алынады. Жазылымды Apple ID баптауларында басқаруға болады.";
 "paywall_privacy" = "Құпиялылық";
 "activation_plan_4" = "1 күн";
-"paywall_feature_results" = "Ойыншылардың нәтижелері";
-"paywall_feature_results_desc" = "Барлық ойыншылардың нәтижелері қолжетімді.";
+"paywall_feature_results" = "Командалар мен ойыншылардың нәтижелері";
+"paywall_feature_results_desc" = "Барлық командалар мен ойыншылардың нәтижелері қолжетімді.";
 "paywall_feature_best_players" = "Үздік ойыншылар";
 "paywall_feature_best_players_desc" = "Сіздер үшін ең үздік ойыншылардың тізімін анықтап береміз.";
 "paywall_feature_champions" = "Чемпиондар мен атақтар";
@@ -523,3 +523,4 @@
 "team_color_brown" = "Қоңырлар";
 "team_color_cyan" = "Көгілдірлер";
 "premium_info_details" = "Толығырақ";
+"team_result_limited_text" = "Командалардың нәтижелері тек қосымшаның толық нұсқасында қолжетімді";

@@ -440,7 +440,7 @@
 
 // MARK: - Paywall
 "paywall_title" = "Dop Tep Premium";
-"paywall_subtitle" = "Player stats, goal voice-overs, best players and champions — no limits";
+"paywall_subtitle" = "Team and player stats, goal voice-overs, best players — no limits";
 "paywall_badge_best" = "Best value";
 "paywall_desc_one_day" = "Finish today's game without limits";
 "paywall_badge_save" = "Save %d%%";
@@ -455,8 +455,8 @@
 "paywall_legal_text" = "The subscription renews automatically unless cancelled at least 24 hours before the end of the current period. Payment will be charged to your Apple ID at confirmation of purchase. You can manage your subscription in your Apple ID settings.";
 "paywall_privacy" = "Privacy";
 "activation_plan_4" = "One Day Access";
-"paywall_feature_results" = "Player results";
-"paywall_feature_results_desc" = "All players results are available.";
+"paywall_feature_results" = "Team and player results";
+"paywall_feature_results_desc" = "Results of all teams and players are available.";
 "paywall_feature_best_players" = "Best players";
 "paywall_feature_best_players_desc" = "We will determine a list of the best players for you.";
 "paywall_feature_champions" = "Champions and titles";
@@ -523,3 +523,4 @@
 "team_color_brown" = "Browns";
 "team_color_cyan" = "Cyans";
 "premium_info_details" = "Details";
+"team_result_limited_text" = "Team results are available only in the full version of the app";

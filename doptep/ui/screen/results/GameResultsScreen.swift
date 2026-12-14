@@ -61,6 +61,7 @@ struct GameResultsScreen: View {
                     if viewModel.uiState.teamUiModelList.count > 2 {
                         TeamsResultsBlock(
                             teamUiModelList: viewModel.uiState.teamUiModelList,
+                            uiLimited: viewModel.uiState.uiLimited,
                             onTeamResultClicked: { teamResult in
                                 viewModel.action(GameResultsAction.onTeamResultClicked(teamResultUiModel: teamResult))
                             }
@@ -293,9 +294,22 @@ struct GameResultsScreen: View {
 
 struct TeamsResultsBlock: View {
     let teamUiModelList: [TeamUiModel]
+    let uiLimited: Bool
     let onTeamResultClicked: (TeamResultUiModel) -> Void
 
+    /// For the free version the table is replaced by a fixed-size lock block (as on Android).
     var body: some View {
+        Group {
+            if uiLimited {
+                LockedResultsBlock(text: NSLocalizedString("team_result_limited_text", comment: ""))
+            } else {
+                table
+            }
+        }
+        .padding(.horizontal, 16)
+    }
+
+    private var table: some View {
         VStack(alignment: .leading, spacing: 8) {
 
             HStack(alignment: .top, spacing: 8) {
@@ -390,7 +404,6 @@ struct TeamsResultsBlock: View {
             .background(AppColor.surface)
             .cornerRadius(12)
         }
-        .padding(.horizontal, 16)
     }
 }
 
@@ -405,7 +418,21 @@ struct PlayersResultsBlock: View {
     let onRemovePlayerClicked: (PlayerUiModel) -> Void
     let onActivateClicked: () -> Void
 
+    /// For the free version the table is replaced by a fixed-size lock block (as on Android).
     var body: some View {
+        Group {
+            if uiLimited {
+                LockedResultsBlock(text: NSLocalizedString("player_result_limited_text", comment: "")) {
+                    onActivateClicked()
+                }
+            } else {
+                table
+            }
+        }
+        .padding(.horizontal, 16)
+    }
+
+    private var table: some View {
         VStack(alignment: .leading, spacing: 8) {
 
             HStack(alignment: .top, spacing: 8) {
@@ -548,29 +575,7 @@ struct PlayersResultsBlock: View {
             .padding(12)
             .background(AppColor.surface)
             .cornerRadius(12)
-            .overlay {
-                if uiLimited {
-                    RoundedRectangle(cornerRadius: 12)
-                        .fill(AppColor.surface)
-                    
-                    VStack(spacing: 12) {
-                        Image(systemName: "lock.fill")
-                            .font(.largeTitle)
-                            .foregroundColor(AppColor.outline)
-                        
-                        Text(NSLocalizedString("player_result_limited_text", comment: ""))
-                            .font(.bodySmall)
-                            .foregroundColor(AppColor.outline)
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal, 16)
-                    }
-                    .onTapGesture {
-                        onActivateClicked()
-                    }
-                }
-            }
         }
-        .padding(.horizontal, 16)
     }
 }
 
@@ -949,4 +954,34 @@ struct GameTeamResultSheet: View {
 
 extension PlayerResultUiModel: Identifiable {
     var id: UUID { playerUiModel.id }
+}
+
+// MARK: - Locked Results Block
+
+/// Fixed-size lock block shown instead of a results table in the free version (same as on Android).
+struct LockedResultsBlock: View {
+    let text: String
+    var onTap: (() -> Void)? = nil
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "lock.fill")
+                .font(.system(size: 40))
+                .foregroundColor(AppColor.outline)
+
+            Text(text)
+                .font(.bodySmall)
+                .foregroundColor(AppColor.outline)
+                .multilineTextAlignment(.center)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 48)
+        .frame(maxWidth: .infinity)
+        .background(AppColor.surface)
+        .cornerRadius(12)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            onTap?()
+        }
+    }
 }

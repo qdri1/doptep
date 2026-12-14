@@ -360,7 +360,10 @@ struct GameScreen: View {
                 SoundSettingsScreen()
             }
             .navigationDestination(isPresented: $showPaywall) {
-                PaywallScreen(source: paywallSourceOverride ?? (viewModel.uiState.uiLimited ? AnalyticsSource.limit : AnalyticsSource.game)) {
+                PaywallScreen(
+                    source: paywallSourceOverride ?? (viewModel.uiState.uiLimited ? AnalyticsSource.limit : AnalyticsSource.game),
+                    fromLimit: viewModel.uiState.uiLimited
+                ) {
                     pendingActivationAfterPaywall = true
                     showPaywall = false
                 }
@@ -956,7 +959,7 @@ struct GameScreen: View {
                         let isLocked = uiLimited && sound != .dopTep && sound != .whistle && sound != .startMatch
                         Button {
                             if isLocked {
-                                viewModel.send(.onActivateClicked)
+                                viewModel.send(.onLockedBlockClicked(source: AnalyticsSource.sounds))
                             } else {
                                 viewModel.send(.onSoundClicked(sound: sound))
                             }
@@ -994,7 +997,7 @@ struct GameScreen: View {
                 let isLocked = (function == .bestPlayers || function == .champions || function == .history) && uiLimited
                 Button {
                     if isLocked {
-                        viewModel.send(.onActivateClicked)
+                        viewModel.send(.onLockedBlockClicked(source: function.lockedPaywallSource))
                     } else {
                         viewModel.send(.onFunctionClicked(function: function))
                     }
@@ -1029,7 +1032,7 @@ struct GameScreen: View {
     /// Tapping anywhere on it opens the paywall / activation flow.
     private var activationInfoBlock: some View {
         Button {
-            viewModel.send(.onActivateClicked)
+            viewModel.send(.onLockedBlockClicked(source: AnalyticsSource.activationBlock))
         } label: {
             VStack(alignment: .leading, spacing: 12) {
                 Text(NSLocalizedString("activation_orange_text", comment: ""))
@@ -1122,7 +1125,21 @@ struct GameScreen: View {
 
     // MARK: - Teams Leaderboard
     
+    /// Once the free limit is used up the table is replaced by a fixed-size lock block (as on Android).
     private var teamsLeaderboard: some View {
+        Group {
+            if viewModel.uiState.uiLimited {
+                LockedResultsBlock(text: NSLocalizedString("team_result_limited_text", comment: "")) {
+                    viewModel.send(.onLockedBlockClicked(source: AnalyticsSource.teamsTable))
+                }
+            } else {
+                teamsLeaderboardTable
+            }
+        }
+        .padding(.horizontal, 16)
+    }
+
+    private var teamsLeaderboardTable: some View {
         VStack(alignment: .leading, spacing: 8) {
 
             HStack(alignment: .top, spacing: 8) {
@@ -1217,7 +1234,6 @@ struct GameScreen: View {
             .background(AppColor.surface)
             .cornerRadius(12)
         }
-        .padding(.horizontal, 16)
     }
 
     private func statColumn(header: String, values: [(String, Font?)]) -> some View {
@@ -1275,7 +1291,21 @@ struct GameScreen: View {
     
     // MARK: - Players Leaderboard
 
+    /// Once the free limit is used up the table is replaced by a fixed-size lock block (as on Android).
     private var playersLeaderboard: some View {
+        Group {
+            if viewModel.uiState.uiLimited {
+                LockedResultsBlock(text: NSLocalizedString("player_result_limited_text", comment: "")) {
+                    viewModel.send(.onLockedBlockClicked(source: AnalyticsSource.playersTable))
+                }
+            } else {
+                playersLeaderboardTable
+            }
+        }
+        .padding(.horizontal, 16)
+    }
+
+    private var playersLeaderboardTable: some View {
         VStack(alignment: .leading) {
             
             HStack(alignment: .top, spacing: 8) {
@@ -1401,28 +1431,6 @@ struct GameScreen: View {
         }
         .background(AppColor.surface)
         .cornerRadius(12)
-        .overlay {
-            if viewModel.uiState.uiLimited {
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(AppColor.surface)
-
-                VStack(spacing: 12) {
-                    Image(systemName: "lock.fill")
-                        .font(.largeTitle)
-                        .foregroundColor(AppColor.outline)
-
-                    Text(NSLocalizedString("player_result_limited_text", comment: ""))
-                        .font(.bodySmall)
-                        .foregroundColor(AppColor.outline)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 16)
-                }
-                .onTapGesture {
-                    viewModel.send(.onActivateClicked)
-                }
-            }
-        }
-        .padding(.horizontal, 16)
     }
 
     private func handleEffect(_ effect: GameEffect?) {
@@ -1468,8 +1476,8 @@ struct GameScreen: View {
             showGoBackConfirmation = true
         case .showGameInfoBottomSheet:
             showGameInfoSheet = true
-        case .openActivationScreen:
-            paywallSourceOverride = nil
+        case .openPaywall(let source):
+            paywallSourceOverride = source
             showPaywall = true
         case .openLimitPaywall:
             paywallSourceOverride = AnalyticsSource.limitAuto
@@ -1731,5 +1739,17 @@ private extension View {
     /// Soft gold card shared by the premium / limited-version blocks on the game screen.
     func goldCardStyle() -> some View {
         modifier(GoldCardStyle())
+    }
+}
+
+private extension GameFunction {
+    /// Paywall source for a locked function (only best players, champions and history are ever locked).
+    var lockedPaywallSource: String {
+        switch self {
+        case .bestPlayers: return AnalyticsSource.bestPlayers
+        case .champions: return AnalyticsSource.champions
+        case .history: return AnalyticsSource.history
+        default: return AnalyticsSource.game
+        }
     }
 }
