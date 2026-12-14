@@ -9,16 +9,16 @@ enum TeamColor: String, CaseIterable {
     case red = "#EC7063"
     case blue = "#3F51B5"
     case green = "#4CAF50"
-    case lightGreen = "#8BC34A"
     case orange = "#FF9800"
     case yellow = "#FFEB3B"
+    case purple = "#9C27B0"
+    case brown = "#795548"
+    case grey = "#9E9E9E"
     case black = "#000000"
     case white = "#FFFFFF"
-    case grey = "#9E9E9E"
-    case purple = "#9C27B0"
     case pink = "#E91E63"
-    case brown = "#795548"
     case cyan = "#00BCD4"
+    case lightGreen = "#8BC34A"
 
     var color: Color {
         Color(hex: rawValue)
