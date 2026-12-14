@@ -41,26 +41,12 @@ final class SettingsViewModel: ObservableObject {
     }
 
     private func onActivationCodeSubmitted(_ code: String) {
-        if code.trimmingCharacters(in: .whitespaces) == RemoteConfigManager.shared.activationCode {
-            if billingManager.getCurrentBillingType() == .lifetime && billingManager.isSecretActivated() {
-                billingManager.setBillingType(.limited)
-                billingManager.setSecretActivated(false)
-                trackActivationCode(result: "deactivated", secretActivated: false)
-            } else {
-                billingManager.setBillingType(.lifetime)
-                billingManager.setSecretActivated(true)
-                trackActivationCode(result: "activated", secretActivated: true)
-            }
+        switch SecretActivation.submit(code, billingManager: billingManager) {
+        case .activated, .deactivated:
             setEffect(.activationSuccess)
-        } else {
-            Analytics.shared.track(AnalyticsEvent.activationCodeSubmitted, [AnalyticsParam.result: "wrong_code"])
+        case .wrongCode:
             setEffect(.activationError)
         }
-    }
-
-    private func trackActivationCode(result: String, secretActivated: Bool) {
-        Analytics.shared.track(AnalyticsEvent.activationCodeSubmitted, [AnalyticsParam.result: result])
-        Analytics.shared.setSecretActivated(secretActivated)
     }
 
     private func onSettingsItemClicked(_ item: SettingsItemType) {

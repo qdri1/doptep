@@ -38,9 +38,9 @@ struct GameScreen: View {
     @State private var showGameResultsScreen = false
     @State private var showSoundSettingsScreen = false
     @State private var showActivationScreen = false
-    @State private var showPaywall = false
-    @State private var paywallSourceOverride: String? = nil
-    @State private var pendingActivationAfterPaywall = false
+    /// Where the activation screen was opened from (paywall_viewed source) and whether the free limit was used up then.
+    @State private var activationSource = AnalyticsSource.game
+    @State private var activationFromLimit = false
     @State private var gameResultsGameId: UUID?
     @State private var showLeftTeamChangeDropdown = false
     @State private var showRightTeamChangeDropdown = false
@@ -106,9 +106,6 @@ struct GameScreen: View {
         }
         .onDisappear {
             viewModel.saveTimerOnExit()
-        }
-        .fullScreenCover(isPresented: $showActivationScreen, onDismiss: { viewModel.updateBillingState() }) {
-            ActivationScreen()
         }
     }
 
@@ -359,21 +356,9 @@ struct GameScreen: View {
             .navigationDestination(isPresented: $showSoundSettingsScreen) {
                 SoundSettingsScreen()
             }
-            .navigationDestination(isPresented: $showPaywall) {
-                PaywallScreen(
-                    source: paywallSourceOverride ?? (viewModel.uiState.uiLimited ? AnalyticsSource.limit : AnalyticsSource.game),
-                    fromLimit: viewModel.uiState.uiLimited
-                ) {
-                    pendingActivationAfterPaywall = true
-                    showPaywall = false
-                }
-            }
-            .onChange(of: showPaywall) { _, isShown in
-                // After a purchase the paywall is popped first, then the activation screen is shown.
-                if !isShown && pendingActivationAfterPaywall {
-                    pendingActivationAfterPaywall = false
-                    showActivationScreen = true
-                }
+            // One screen for the paywall and the "activated" state (as on Android): it switches by itself after a purchase.
+            .navigationDestination(isPresented: $showActivationScreen) {
+                ActivationScreen(source: activationSource, fromLimit: activationFromLimit)
             }
     }
 
@@ -1433,6 +1418,12 @@ struct GameScreen: View {
         .cornerRadius(12)
     }
 
+    private func openActivationScreen(source: String, fromLimit: Bool) {
+        activationSource = source
+        activationFromLimit = fromLimit
+        showActivationScreen = true
+    }
+
     private func handleEffect(_ effect: GameEffect?) {
         guard let effect = effect else { return }
         viewModel.effect = nil
@@ -1477,13 +1468,11 @@ struct GameScreen: View {
         case .showGameInfoBottomSheet:
             showGameInfoSheet = true
         case .openPaywall(let source):
-            paywallSourceOverride = source
-            showPaywall = true
+            openActivationScreen(source: source, fromLimit: viewModel.uiState.uiLimited)
         case .openLimitPaywall:
-            paywallSourceOverride = AnalyticsSource.limitAuto
-            showPaywall = true
+            openActivationScreen(source: AnalyticsSource.limitAuto, fromLimit: true)
         case .openActivatedScreen:
-            showActivationScreen = true
+            openActivationScreen(source: AnalyticsSource.game, fromLimit: false)
         case .showBestPlayersBottomSheet(let bestPlayers):
             currentBestPlayers = bestPlayers
             showBestPlayersSheet = true

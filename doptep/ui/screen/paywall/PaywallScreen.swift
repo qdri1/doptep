@@ -26,8 +26,18 @@ struct PaywallScreen: View {
     @Environment(\.openURL) private var openURL
     @StateObject private var viewModel: PaywallViewModel
 
-    init(showOneDay: Bool = true, source: String, fromLimit: Bool = false, onPurchased: @escaping () -> Void) {
+    /// App logo tapped (secret activation code, handled by ActivationScreen).
+    let onLogoClicked: () -> Void
+
+    init(
+        showOneDay: Bool = true,
+        source: String,
+        fromLimit: Bool = false,
+        onLogoClicked: @escaping () -> Void = {},
+        onPurchased: @escaping () -> Void = {}
+    ) {
         self.onPurchased = onPurchased
+        self.onLogoClicked = onLogoClicked
         _viewModel = StateObject(wrappedValue: PaywallViewModel(showOneDay: showOneDay, source: source, fromLimit: fromLimit))
     }
 
@@ -101,6 +111,8 @@ struct PaywallScreen: View {
                         RoundedRectangle(cornerRadius: 20, style: .continuous)
                             .stroke(Color.white.opacity(0.3), lineWidth: 2)
                     )
+                    // Secret activation code (taps on the logo, like the version text in settings).
+                    .onTapGesture { onLogoClicked() }
                 Text(NSLocalizedString("paywall_title", comment: ""))
                     .font(.headlineMedium)
                     .foregroundColor(.white)
@@ -119,9 +131,9 @@ struct PaywallScreen: View {
             Button {
                 viewModel.onCloseClicked()
             } label: {
-                Image(systemName: "xmark")
+                Image(systemName: "chevron.left")
                     .font(.titleMedium)
-                    .foregroundColor(.white.opacity(0.8))
+                    .foregroundColor(.white.opacity(0.9))
                     .frame(width: 40, height: 40)
                     .contentShape(Circle())
             }

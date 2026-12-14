@@ -30,10 +30,8 @@ struct GameResultsScreen: View {
     @State private var showRemovePlayerConfirmation = false
     @State private var playerToRemove: PlayerUiModel?
     @State private var hiddenStatOptions: Set<TeamOption> = []
-    @State private var showPaywall = false
-    @State private var paywallSource = AnalyticsSource.results
-    @State private var pendingActivationAfterPaywall = false
     @State private var showActivationScreen = false
+    @State private var activationSource = AnalyticsSource.results
 
     var body: some View {
         VStack(spacing: 0) {
@@ -111,21 +109,15 @@ struct GameResultsScreen: View {
             handleEffect(effect)
             viewModel.clearEffect()
         }
-        .navigationDestination(isPresented: $showPaywall) {
-            PaywallScreen(source: paywallSource) {
-                pendingActivationAfterPaywall = true
-                showPaywall = false
-            }
+        // One screen for the paywall and the "activated" state (as on Android): it switches by itself after a purchase.
+        .navigationDestination(isPresented: $showActivationScreen) {
+            ActivationScreen(source: activationSource)
         }
-        .onChange(of: showPaywall) { _, isShown in
-            // After a purchase the paywall is popped first, then the activation screen is shown (as on the game screen).
-            if !isShown && pendingActivationAfterPaywall {
-                pendingActivationAfterPaywall = false
-                showActivationScreen = true
+        .onChange(of: showActivationScreen) { _, isShown in
+            // Back from the activation screen: refresh the locks (the user may have bought the full version).
+            if !isShown {
+                viewModel.action(.onActivationClosed)
             }
-        }
-        .fullScreenCover(isPresented: $showActivationScreen, onDismiss: { viewModel.action(.onActivationClosed) }) {
-            ActivationScreen()
         }
         .sheet(isPresented: $showPlayerResultSheet) {
             if let playerResult = playerResultUiModel {
@@ -226,8 +218,8 @@ struct GameResultsScreen: View {
             showClearAllGamesConfirmation = true
 
         case .openPaywall(let source):
-            paywallSource = source
-            showPaywall = true
+            activationSource = source
+            showActivationScreen = true
         }
     }
 

@@ -16,16 +16,7 @@ struct SettingsScreen: View {
     @State private var showLanguageSelection = false
     @State private var showShareSheet = false
     @State private var navigateToActivation = false
-    @State private var showPaywall = false
-    @State private var pendingNavigationAfterPaywall = false
     @State private var showActivationCodeDialog = false
-
-    /// Taps on the version text that open the secret activation code dialog (1 in debug builds for testing).
-    #if DEBUG
-    private static let activationCodeTapCount = 1
-    #else
-    private static let activationCodeTapCount = 7
-    #endif
     /// Result of the secret activation code (snackbar, like the toast on Android).
     @State private var snackbarMessage: String?
     @State private var versionTapCount = 0
@@ -65,11 +56,8 @@ struct SettingsScreen: View {
                     .foregroundColor(AppColor.outline)
                     .padding(.top, 12)
                     .onTapGesture {
-                        versionTapCount += 1
-                        if versionTapCount >= Self.activationCodeTapCount {
-                            versionTapCount = 0
+                        if SecretActivation.registerTap(&versionTapCount) {
                             showActivationCodeDialog = true
-                            Analytics.shared.track(AnalyticsEvent.activationCodeDialogOpened)
                         }
                     }
             }
@@ -88,23 +76,10 @@ struct SettingsScreen: View {
         .sheet(isPresented: $showShareSheet) {
             ShareSheet(items: [appStoreUrl])
         }
+        // One screen for the paywall and the "activated" state (as on Android): it switches by itself after a purchase.
         .navigationDestination(isPresented: $navigateToActivation) {
-            ActivationScreen()
+            ActivationScreen(source: AnalyticsSource.settings)
                 .toolbar(.hidden, for: .tabBar)
-        }
-        .navigationDestination(isPresented: $showPaywall) {
-            PaywallScreen(source: AnalyticsSource.settings) {
-                pendingNavigationAfterPaywall = true
-                showPaywall = false
-            }
-            .toolbar(.hidden, for: .tabBar)
-        }
-        .onChange(of: showPaywall) { _, isShown in
-            // After a purchase the paywall is popped first, then the activation screen is pushed.
-            if !isShown && pendingNavigationAfterPaywall {
-                pendingNavigationAfterPaywall = false
-                navigateToActivation = true
-            }
         }
         .sheet(isPresented: $showActivationCodeDialog) {
             ActivationCodeSheet { code in
@@ -152,7 +127,7 @@ struct SettingsScreen: View {
             navigateToActivation = true
 
         case .showPaywall:
-            showPaywall = true
+            navigateToActivation = true
 
         case .activationSuccess:
             snackbarMessage = NSLocalizedString("activation_code_success", comment: "")

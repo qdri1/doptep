@@ -2,16 +2,84 @@
 //  ActivationScreen.swift
 //  doptep
 //
-//  Shown when the user already has the full version.
+//  One screen for both states, as on Android: the paywall for the free version and the "activated" state
+//  for the full one. It switches by itself when the billing type changes (purchase, restore, secret code).
 //
 
 import SwiftUI
 import StoreKit
 
 struct ActivationScreen: View {
+    @ObservedObject private var billingManager = BillingManager.shared
+    /// Where the screen was opened from (paywall_viewed source).
+    private let source: String
+    /// The free limit was used up: the paywall preselects the 1-day plan.
+    private let fromLimit: Bool
+    private let showOneDay: Bool
+
+    @State private var logoTapCount = 0
+    @State private var showActivationCodeDialog = false
+    @State private var snackbarMessage: String?
+
+    init(source: String, fromLimit: Bool = false, showOneDay: Bool = true) {
+        self.source = source
+        self.fromLimit = fromLimit
+        self.showOneDay = showOneDay
+    }
+
+    var body: some View {
+        Group {
+            if billingManager.billingType.isPremium {
+                // New id on a billing type change (e.g. subscription -> lifetime by the secret code) to reload the plan info.
+                ActivatedContent(onLogoClicked: onLogoClicked)
+                    .id(billingManager.billingType)
+            } else {
+                PaywallScreen(
+                    showOneDay: showOneDay,
+                    source: source,
+                    fromLimit: fromLimit,
+                    onLogoClicked: onLogoClicked
+                )
+            }
+        }
+        .navigationBarHidden(true)
+        .sheet(isPresented: $showActivationCodeDialog) {
+            ActivationCodeSheet { code in
+                showActivationCodeDialog = false
+                onActivationCodeSubmitted(code)
+            }
+            .presentationDetents([.height(200)])
+        }
+        .snackbar(message: $snackbarMessage)
+    }
+
+    // MARK: - Secret activation code (taps on the app logo)
+
+    private func onLogoClicked() {
+        if SecretActivation.registerTap(&logoTapCount) {
+            showActivationCodeDialog = true
+        }
+    }
+
+    /// The screen switches between paywall and "activated" by itself (it observes the billing type).
+    private func onActivationCodeSubmitted(_ code: String) {
+        switch SecretActivation.submit(code) {
+        case .activated, .deactivated:
+            snackbarMessage = NSLocalizedString("activation_code_success", comment: "")
+        case .wrongCode:
+            snackbarMessage = NSLocalizedString("activation_code_error", comment: "")
+        }
+    }
+}
+
+// MARK: - Activated
+
+/// "Activated" state of the activation screen (full version).
+private struct ActivatedContent: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var viewModel = ActivationViewModel()
     @State private var showManageSubscriptions = false
+    let onLogoClicked: () -> Void
 
     var body: some View {
         ScrollView(.vertical, showsIndicators: false) {
@@ -19,7 +87,8 @@ struct ActivationScreen: View {
                 ActivatedHero(
                     billingType: viewModel.uiState.billingType,
                     subscriptionPlan: viewModel.uiState.subscriptionPlan,
-                    onBack: { viewModel.action(.onBackClicked) }
+                    onBack: { viewModel.action(.onBackClicked) },
+                    onLogoClicked: onLogoClicked
                 )
 
                 VStack(alignment: .leading, spacing: 12) {
@@ -64,6 +133,7 @@ private struct ActivatedHero: View {
     let billingType: BillingType
     let subscriptionPlan: ActivationPlan?
     let onBack: () -> Void
+    let onLogoClicked: () -> Void
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -76,6 +146,8 @@ private struct ActivatedHero: View {
                         RoundedRectangle(cornerRadius: 20, style: .continuous)
                             .stroke(Color.white.opacity(0.3), lineWidth: 2)
                     )
+                    // Secret activation code (taps on the logo, like the version text in settings).
+                    .onTapGesture { onLogoClicked() }
                     .overlay(alignment: .bottomTrailing) {
                         Image(systemName: "checkmark.seal.fill")
                             .font(.system(size: 28))
