@@ -1003,6 +1003,7 @@ final class GameViewModel: ObservableObject {
         let teamQuantity = uiState.gameUiModel?.teamQuantity
         let gameCount = uiState.liveGameUiModel?.gameCount ?? 0
         let wasLimited = uiState.uiLimited
+        let isBillingTypeChanged = uiState.billingType != billingType
         uiState.billingType = billingType
         let uiLimited: Bool
         if billingType == .limited {
@@ -1015,14 +1016,14 @@ final class GameViewModel: ObservableObject {
             uiLimited = false
         }
         uiState.uiLimited = uiLimited
-        if uiLimited && !isLimitReachedTracked {
+        if uiLimited && !isLimitReachedTracked && !isBillingTypeChanged {
             isLimitReachedTracked = true
             trackGameEvent(AnalyticsEvent.limitReached, [
                 AnalyticsParam.matchesPlayed: gameCount,
             ])
         }
         
-        if isBillingStateInitialized && !wasLimited && uiLimited {
+        if isBillingStateInitialized && !wasLimited && uiLimited && !isBillingTypeChanged {
             showLimitPaywall()
         }
         if uiState.liveGameUiModel != nil {
