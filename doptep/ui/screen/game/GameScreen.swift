@@ -105,8 +105,14 @@ struct GameScreen: View {
             hiddenStatOptions = HiddenColumnsStorage.load(gameId: viewModel.gameId)
         }
         .onDisappear {
-            viewModel.saveTimerOnExit()
+            if !isChildScreenShown {
+                viewModel.saveTimerOnExit()
+            }
         }
+    }
+
+    private var isChildScreenShown: Bool {
+        showAddGameScreen || showGameResultsScreen || showSoundSettingsScreen || showActivationScreen
     }
 
     // MARK: - onChange
