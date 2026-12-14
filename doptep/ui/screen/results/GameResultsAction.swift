@@ -17,4 +17,8 @@ enum GameResultsAction {
     case onClearAllGamesResultsConfirmationClicked
     case onRemovePlayerClicked(playerId: UUID)
     case onActivateClicked
+    /// A locked block was tapped; `source` goes to paywall_viewed.
+    case onLockedBlockClicked(source: String)
+    /// The activation screen (after a purchase) was closed: refresh the billing state.
+    case onActivationClosed
 }

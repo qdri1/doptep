@@ -30,6 +30,10 @@ struct GameResultsScreen: View {
     @State private var showRemovePlayerConfirmation = false
     @State private var playerToRemove: PlayerUiModel?
     @State private var hiddenStatOptions: Set<TeamOption> = []
+    @State private var showPaywall = false
+    @State private var paywallSource = AnalyticsSource.results
+    @State private var pendingActivationAfterPaywall = false
+    @State private var showActivationScreen = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -64,6 +68,9 @@ struct GameResultsScreen: View {
                             uiLimited: viewModel.uiState.uiLimited,
                             onTeamResultClicked: { teamResult in
                                 viewModel.action(GameResultsAction.onTeamResultClicked(teamResultUiModel: teamResult))
+                            },
+                            onLockedClicked: {
+                                viewModel.action(.onLockedBlockClicked(source: AnalyticsSource.teamsTable))
                             }
                         )
                     }
@@ -82,7 +89,9 @@ struct GameResultsScreen: View {
                                 playerToRemove = player
                                 showRemovePlayerConfirmation = true
                             },
-                            onActivateClicked: {}
+                            onActivateClicked: {
+                                viewModel.action(.onLockedBlockClicked(source: AnalyticsSource.playersTable))
+                            }
                         )
                     }
                     
@@ -101,6 +110,22 @@ struct GameResultsScreen: View {
             guard let effect = effect else { return }
             handleEffect(effect)
             viewModel.clearEffect()
+        }
+        .navigationDestination(isPresented: $showPaywall) {
+            PaywallScreen(source: paywallSource) {
+                pendingActivationAfterPaywall = true
+                showPaywall = false
+            }
+        }
+        .onChange(of: showPaywall) { _, isShown in
+            // After a purchase the paywall is popped first, then the activation screen is shown (as on the game screen).
+            if !isShown && pendingActivationAfterPaywall {
+                pendingActivationAfterPaywall = false
+                showActivationScreen = true
+            }
+        }
+        .fullScreenCover(isPresented: $showActivationScreen, onDismiss: { viewModel.action(.onActivationClosed) }) {
+            ActivationScreen()
         }
         .sheet(isPresented: $showPlayerResultSheet) {
             if let playerResult = playerResultUiModel {
@@ -199,6 +224,10 @@ struct GameResultsScreen: View {
 
         case .showClearAllGamesResultsConfirmationBottomSheet:
             showClearAllGamesConfirmation = true
+
+        case .openPaywall(let source):
+            paywallSource = source
+            showPaywall = true
         }
     }
 
@@ -296,12 +325,15 @@ struct TeamsResultsBlock: View {
     let teamUiModelList: [TeamUiModel]
     let uiLimited: Bool
     let onTeamResultClicked: (TeamResultUiModel) -> Void
+    let onLockedClicked: () -> Void
 
     /// For the free version the table is replaced by a fixed-size lock block (as on Android).
     var body: some View {
         Group {
             if uiLimited {
-                LockedResultsBlock(text: NSLocalizedString("team_result_limited_text", comment: ""))
+                LockedResultsBlock(text: NSLocalizedString("team_result_limited_text", comment: "")) {
+                    onLockedClicked()
+                }
             } else {
                 table
             }

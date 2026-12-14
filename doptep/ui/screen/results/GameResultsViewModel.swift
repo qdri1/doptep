@@ -68,7 +68,13 @@ final class GameResultsViewModel: ObservableObject {
             onRemovePlayerClicked(playerId: playerId)
 
         case .onActivateClicked:
-            break
+            setEffect(.openPaywall(source: AnalyticsSource.results))
+
+        case .onLockedBlockClicked(let source):
+            setEffect(.openPaywall(source: source))
+
+        case .onActivationClosed:
+            fetchGameHistory()
         }
     }
 

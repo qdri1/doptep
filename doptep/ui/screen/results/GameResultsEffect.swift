@@ -13,6 +13,7 @@ enum GameResultsEffect: Hashable, Identifiable, Equatable {
     case showBestPlayersBottomSheet(bestPlayers: [BestPlayerUiModel])
     case showChampionsBottomSheet(champions: ChampionsUiModel)
     case showClearAllGamesResultsConfirmationBottomSheet
+    case openPaywall(source: String)
 
     var id: String {
         switch self {
@@ -23,6 +24,7 @@ enum GameResultsEffect: Hashable, Identifiable, Equatable {
         case .showBestPlayersBottomSheet: return "showBestPlayersBottomSheet"
         case .showChampionsBottomSheet: return "showChampionsBottomSheet"
         case .showClearAllGamesResultsConfirmationBottomSheet: return "showClearAllGamesResultsConfirmationBottomSheet"
+        case .openPaywall(let source): return "openPaywall_\(source)"
         }
     }
 

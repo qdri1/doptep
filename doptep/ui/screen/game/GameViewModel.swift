@@ -39,6 +39,7 @@ final class GameViewModel: ObservableObject {
     private static let noTeamId = UUID()
     private var backgroundDate: Date? = nil
     private var lifecycleObservers: [NSObjectProtocol] = []
+    private var billingCancellable: AnyCancellable?
 
     private var pendingGameDurationSeconds: Int = 0
     private var isGameDeleted = false
@@ -86,6 +87,22 @@ final class GameViewModel: ObservableObject {
         
         fetchGame()
         setupLifecycleObservers()
+        observeBillingType()
+    }
+
+    /// Keeps the screen in sync when the billing type changes elsewhere while this screen is in the stack
+    /// (purchase from the "All results" screen, secret code, RevenueCat update, 1-day access expiry).
+    private func observeBillingType() {
+        billingCancellable = BillingManager.shared.$billingType
+            .dropFirst()
+            .removeDuplicates()
+            .sink { [weak self] _ in
+                // @Published emits before the new value is stored, so read it on the next main-actor turn
+                // (explicit @MainActor hop, same as the lifecycle observers above).
+                Task { @MainActor in
+                    self?.updateBillingState()
+                }
+            }
     }
 
     private var isGameOpenedTracked = false
