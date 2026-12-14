@@ -446,11 +446,11 @@ struct GameScreen: View {
         } label: {
             HStack(spacing: 16) {
                 VStack(alignment: .leading, spacing: 8) {
-                    premiumBadge
                     Text(NSLocalizedString("activation_plan_activated_text", comment: ""))
                         .font(.bodyMedium)
                         .foregroundColor(PaywallColor.greenDark)
                         .multilineTextAlignment(.leading)
+                    premiumBadge
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
