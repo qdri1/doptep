@@ -90,6 +90,9 @@ struct GameScreen: View {
                     }
                     playersLeaderboard
                     functionsSection
+                    if viewModel.uiState.billingType.isPremium {
+                        premiumInfoBlock
+                    }
                 }
                 .padding(.vertical, 16)
             }
@@ -429,43 +432,83 @@ struct GameScreen: View {
                 .foregroundColor(AppColor.onSurface)
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
-
-            if viewModel.uiState.billingType.isPremium {
-                premiumBadge
-            }
         }
         .padding()
         .background(AppColor.surface)
-        .animation(.spring(), value: viewModel.uiState.billingType.isPremium)
     }
 
-    private var premiumBadge: some View {
+    /// Bottom mini block for premium users: badge + "you have the full version".
+    /// Styled as a soft gold "status" card so it doesn't read as another function row.
+    /// Tapping anywhere on it opens the Activated screen.
+    private var premiumInfoBlock: some View {
         Button {
             viewModel.send(.onPremiumBadgeClicked)
         } label: {
-            HStack(spacing: 4) {
-                Image(systemName: "checkmark.seal.fill")
-                    .font(.system(size: 14))
-                    .symbolRenderingMode(.palette)
-                    .foregroundStyle(PaywallColor.greenDark, PaywallColor.gold)
-                Text("Premium")
-                    .font(.custom("Montserrat-SemiBold", size: 12))
+            HStack(spacing: 16) {
+                VStack(alignment: .leading, spacing: 8) {
+                    premiumBadge
+                    Text(NSLocalizedString("activation_plan_activated_text", comment: ""))
+                        .font(.bodyMedium)
+                        .foregroundColor(PaywallColor.greenDark)
+                        .multilineTextAlignment(.leading)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                // Visual "button": the whole card is the tap target.
+                Text(NSLocalizedString("premium_info_details", comment: ""))
+                    .font(.labelMedium)
                     .foregroundColor(.white)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(
+                        LinearGradient(
+                            colors: [PaywallColor.green, PaywallColor.greenDark],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .clipShape(Capsule())
+                    .fixedSize()
             }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
+            .padding(16)
             .background(
                 LinearGradient(
-                    colors: [PaywallColor.green, PaywallColor.greenDark],
+                    colors: [PaywallColor.gold.opacity(0.28), PaywallColor.gold.opacity(0.08)],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
                 )
             )
-            .clipShape(Capsule())
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(PaywallColor.gold.opacity(0.7), lineWidth: 1)
+            )
         }
         .buttonStyle(.plain)
+        .padding(.horizontal, 16)
+    }
+
+    private var premiumBadge: some View {
+        HStack(spacing: 4) {
+            Image(systemName: "checkmark.seal.fill")
+                .font(.system(size: 14))
+                .symbolRenderingMode(.palette)
+                .foregroundStyle(PaywallColor.greenDark, PaywallColor.gold)
+            Text("Premium")
+                .font(.custom("Montserrat-SemiBold", size: 12))
+                .foregroundColor(.white)
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(
+            LinearGradient(
+                colors: [PaywallColor.green, PaywallColor.greenDark],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+        )
+        .clipShape(Capsule())
         .fixedSize()
-        .transition(.scale.combined(with: .opacity))
     }
 
     /// Shared pitch-card shell (gradient, grass stripes, rounded border,
