@@ -32,6 +32,10 @@ final class RemoteConfigManager {
     var isAppUpdateRequired: Bool {
         remoteConfig.configValue(forKey: "ios_app_update_required").boolValue
     }
+
+    var isAppForceUpdateRequired: Bool {
+        remoteConfig.configValue(forKey: "ios_app_force_update_required").boolValue
+    }
     
     var appVersionCode: Int {
         remoteConfig.configValue(forKey: "ios_app_version_code").numberValue.intValue

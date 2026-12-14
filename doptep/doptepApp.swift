@@ -17,6 +17,7 @@ struct doptepApp: App {
     let container: ModelContainer
     @StateObject private var languageManager = LanguageManager()
     @State private var showUpdateDialog = false
+    @State private var isForceUpdate = false
     @State private var showSplash = true
     @State private var showOnboarding = false
     /// Onboarding (it starts with the language choice) is shown only on a fresh install.
@@ -65,7 +66,15 @@ struct doptepApp: App {
                                 UIApplication.shared.open(url)
                             }
                         }
-                        Button(NSLocalizedString("update_button_skip", comment: ""), role: .cancel) {}
+                        if !isForceUpdate {
+                            Button(NSLocalizedString("update_button_skip", comment: ""), role: .cancel) {}
+                        }
+                    }
+                    .onChange(of: showUpdateDialog) { _, isShown in
+                        // An alert always closes after a button tap: for a force update show it again.
+                        if !isShown && isForceUpdate {
+                            DispatchQueue.main.async { showUpdateDialog = true }
+                        }
                     }
                     .onChange(of: scenePhase) { _, phase in
                         if phase == .active {
@@ -117,7 +126,8 @@ struct doptepApp: App {
 
     private func checkForUpdate() {
         let currentBuild = Int(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1") ?? 1
-        showUpdateDialog = RemoteConfigManager.shared.isAppUpdateRequired
-            && RemoteConfigManager.shared.appVersionCode > currentBuild
+        let isNewVersionAvailable = RemoteConfigManager.shared.appVersionCode > currentBuild
+        isForceUpdate = RemoteConfigManager.shared.isAppForceUpdateRequired && isNewVersionAvailable
+        showUpdateDialog = (RemoteConfigManager.shared.isAppUpdateRequired || isForceUpdate) && isNewVersionAvailable
     }
 }
