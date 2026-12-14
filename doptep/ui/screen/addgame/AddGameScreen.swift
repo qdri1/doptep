@@ -302,44 +302,53 @@ struct AddGameScreen: View {
                 .padding(.horizontal)
                 .padding(.top)
 
-            VStack(alignment: .leading, spacing: 16) {
-                ForEach(currentRules, id: \.localizationKey) { rule in
-                    HStack {
-                        RadioButton(isSelected: areRulesEqual(rule, viewModel.gameRuleState)) {
-                            viewModel.send(.onGameRuleSelected(rule: rule))
-                        }
-                        Text(NSLocalizedString(rule.localizationKey, comment: ""))
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .font(.bodyMedium)
-                            .foregroundColor(areRulesEqual(rule, viewModel.gameRuleState) ? AppColor.primary : AppColor.outline)
-                            .onTapGesture {
+            if viewModel.gameRuleState is GameRuleTeamManual {
+                Text(NSLocalizedString("game_rule_description_manual", comment: ""))
+                    .font(.bodySmall)
+                    .foregroundColor(AppColor.onSurface)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal)
+                    .padding(.bottom)
+            } else {
+                VStack(alignment: .leading, spacing: 16) {
+                    ForEach(currentRules, id: \.localizationKey) { rule in
+                        HStack {
+                            RadioButton(isSelected: areRulesEqual(rule, viewModel.gameRuleState)) {
                                 viewModel.send(.onGameRuleSelected(rule: rule))
                             }
+                            Text(NSLocalizedString(rule.localizationKey, comment: ""))
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .font(.bodyMedium)
+                                .foregroundColor(areRulesEqual(rule, viewModel.gameRuleState) ? AppColor.primary : AppColor.outline)
+                                .onTapGesture {
+                                    viewModel.send(.onGameRuleSelected(rule: rule))
+                                }
+                        }
+                        .padding(.horizontal)
                     }
+
+                    Divider()
+                        .frame(height: 1)
+                        .overlay(AppColor.background)
+                        .padding(.horizontal, 16)
+                
+                    Button {
+                        showRulesSheet = true
+                    } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: "info.circle")
+                                .font(.system(size: 16, weight: .semibold))
+                            Text(NSLocalizedString("game_rules_info", comment: ""))
+                                .font(.labelLarge)
+                        }
+                        .foregroundColor(AppColor.onSurface)
+                    }
+                    .buttonStyle(.plain)
                     .padding(.horizontal)
                 }
-
-                Divider()
-                    .frame(height: 1)
-                    .overlay(AppColor.background)
-                    .padding(.horizontal, 16)
-                
-                Button {
-                    showRulesSheet = true
-                } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: "info.circle")
-                            .font(.system(size: 16, weight: .semibold))
-                        Text(NSLocalizedString("game_rules_info", comment: ""))
-                            .font(.labelLarge)
-                    }
-                    .foregroundColor(AppColor.onSurface)
-                }
-                .buttonStyle(.plain)
-                .padding(.horizontal)
+                .frame(maxWidth: .infinity)
+                .padding(.bottom)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.bottom)
         }
         .frame(maxWidth: .infinity)
         .background(AppColor.surface)
@@ -354,6 +363,8 @@ struct AddGameScreen: View {
             return GameRuleTeam3.allCases
         case is GameRuleTeam4:
             return GameRuleTeam4.allCases
+        case is GameRuleTeamManual:
+            return GameRuleTeamManual.allCases
         default:
             return GameRuleTeam3.allCases
         }
@@ -371,26 +382,51 @@ struct AddGameScreen: View {
         .padding(.top)
     }
 
+    @ViewBuilder
     private var tabBar: some View {
-        HStack(spacing: 0) {
-            ForEach(0..<viewModel.teamQuantityState.rawValue, id: \.self) { index in
-                Button {
-                    viewModel.send(.onTeamTabClicked(tabIndex: index))
-                } label: {
-                    VStack(spacing: 12) {
-                        Text(String(format: NSLocalizedString("team_number", comment: ""), "\(index + 1)"))
-                            .font(.bodyMedium)
-                            .foregroundColor(viewModel.selectedTeamTabIndex == index ? AppColor.primary : AppColor.onSurface)
-                        Rectangle()
-                            .fill(viewModel.selectedTeamTabIndex == index ? AppColor.primary : Color.clear)
-                            .frame(height: 2)
+        // Up to 4 teams the tabs fit the screen width; with more they scroll.
+        if viewModel.teamQuantityState.isManual {
+            ScrollViewReader { proxy in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 0) {
+                        ForEach(0..<viewModel.teamQuantityState.rawValue, id: \.self) { index in
+                            teamTab(index: index)
+                                .frame(minWidth: 72)
+                                .id(index)
+                        }
                     }
                 }
-                .frame(maxWidth: .infinity)
+                .onChange(of: viewModel.selectedTeamTabIndex) { _, index in
+                    withAnimation { proxy.scrollTo(index, anchor: .center) }
+                }
+            }
+            .padding(.top)
+            .background(AppColor.surface)
+        } else {
+            HStack(spacing: 0) {
+                ForEach(0..<viewModel.teamQuantityState.rawValue, id: \.self) { index in
+                    teamTab(index: index)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .padding(.top)
+            .background(AppColor.surface)
+        }
+    }
+
+    private func teamTab(index: Int) -> some View {
+        Button {
+            viewModel.send(.onTeamTabClicked(tabIndex: index))
+        } label: {
+            VStack(spacing: 12) {
+                Text(String(format: NSLocalizedString("team_number", comment: ""), "\(index + 1)"))
+                    .font(.bodyMedium)
+                    .foregroundColor(viewModel.selectedTeamTabIndex == index ? AppColor.primary : AppColor.onSurface)
+                Rectangle()
+                    .fill(viewModel.selectedTeamTabIndex == index ? AppColor.primary : Color.clear)
+                    .frame(height: 2)
             }
         }
-        .padding(.top)
-        .background(AppColor.surface)
     }
 
     private var tabContent: some View {

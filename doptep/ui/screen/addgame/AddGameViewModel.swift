@@ -200,6 +200,8 @@ final class AddGameViewModel: ObservableObject {
             gameRuleState = GameRuleTeam3.only2Games
         case .team4:
             gameRuleState = GameRuleTeam4.only2Games
+        case .team5, .team6, .team7, .team8, .team9, .team10, .team11, .team12:
+            gameRuleState = GameRuleTeamManual.manual
         }
 
         let quantity = teamQuantity.rawValue
@@ -268,6 +270,8 @@ final class AddGameViewModel: ObservableObject {
             case let rule as GameRuleTeam3:
                 ruleName = rule.rawValue
             case let rule as GameRuleTeam4:
+                ruleName = rule.rawValue
+            case let rule as GameRuleTeamManual:
                 ruleName = rule.rawValue
             default:
                 ruleName = ""
@@ -683,6 +687,8 @@ extension GameUiModel {
         case let rule as GameRuleTeam3:
             ruleName = rule.rawValue
         case let rule as GameRuleTeam4:
+            ruleName = rule.rawValue
+        case let rule as GameRuleTeamManual:
             ruleName = rule.rawValue
         default:
             ruleName = ""

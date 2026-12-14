@@ -15,6 +15,10 @@ enum TeamColor: String, CaseIterable {
     case black = "#000000"
     case white = "#FFFFFF"
     case grey = "#9E9E9E"
+    case purple = "#9C27B0"
+    case pink = "#E91E63"
+    case brown = "#795548"
+    case cyan = "#00BCD4"
 
     var color: Color {
         Color(hex: rawValue)
@@ -31,6 +35,10 @@ enum TeamColor: String, CaseIterable {
         case .black: return "team_color_black"
         case .white: return "team_color_white"
         case .grey: return "team_color_grey"
+        case .purple: return "team_color_purple"
+        case .pink: return "team_color_pink"
+        case .brown: return "team_color_brown"
+        case .cyan: return "team_color_cyan"
         }
     }
 

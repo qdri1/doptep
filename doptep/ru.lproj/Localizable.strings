@@ -515,3 +515,10 @@
 "team_color_black" = "Чёрные";
 "team_color_white" = "Белые";
 "team_color_grey" = "Серые";
+
+"game_rule_manual" = "Турнир, команды меняются вручную";
+"game_rule_description_manual" = "Больше 4 команд предназначено для турнирного формата. Команды на поле вы будете менять вручную: после игры нажмите на команду и выберите следующую.";
+"team_color_purple" = "Фиолетовые";
+"team_color_pink" = "Розовые";
+"team_color_brown" = "Коричневые";
+"team_color_cyan" = "Бирюзовые";

@@ -512,6 +512,8 @@ final class GameViewModel: ObservableObject {
                     try await finishTeam3Game(gameUiModel: gameUiModel, liveGame: liveGame)
                 case .team4:
                     try await finishTeam4Game(gameUiModel: gameUiModel, liveGame: liveGame)
+                case .team5, .team6, .team7, .team8, .team9, .team10, .team11, .team12:
+                    try await finishManualGame(liveGame: liveGame)
                 }
                 try await updateTeamsBlock()
                 try await updatePlayersBlock()
@@ -598,6 +600,28 @@ final class GameViewModel: ObservableObject {
                 try await updateLiveGameRuleTeam3WhenDraw(liveGame: liveGame, ids: ids)
             }
         }
+    }
+
+    /// 5+ teams (tournament format): only records the result. Teams stay on the pitch
+    /// until the user changes them manually via the team change dropdown.
+    private func finishManualGame(liveGame: LiveGameUiModel) async throws {
+        saveGameHistory(liveGame)
+        if liveGame.isLeftTeamWin {
+            try await updateLeftTeamWin(liveGame: liveGame)
+        } else if liveGame.isRightTeamWin {
+            try await updateRightTeamWin(liveGame: liveGame)
+        } else {
+            try await updateTeamsDraw(liveGame: liveGame)
+        }
+        let updatedLiveGame = liveGame.updating(
+            leftTeamGoals: 0,
+            leftTeamWinCount: 0,
+            rightTeamGoals: 0,
+            rightTeamWinCount: 0,
+            gameCount: liveGame.gameCount + 1,
+            isLive: false
+        )
+        try liveGameRepository.updateLiveGame(updatedLiveGame)
     }
 
     private func finishTeam4Game(gameUiModel: GameUiModel, liveGame: LiveGameUiModel) async throws {
@@ -1028,6 +1052,10 @@ final class GameViewModel: ObservableObject {
             default:
                 uiState.nextPlayingTeamsUiModelList = []
             }
+        case .team5, .team6, .team7, .team8, .team9, .team10, .team11, .team12:
+            // Manual mode: no rotation, so there is no queue to show under the scoreboard.
+            uiState.restTeamUiModelList = []
+            uiState.nextPlayingTeamsUiModelList = []
         }
     }
 

@@ -515,3 +515,10 @@
 "team_color_black" = "Қаралар";
 "team_color_white" = "Ақтар";
 "team_color_grey" = "Сұрлар";
+
+"game_rule_manual" = "Турнир, командаларды қолмен ауыстырасыз";
+"game_rule_description_manual" = "4-тен көп команда турнир форматына арналған. Алаңдағы командаларды қолмен ауыстырасыз: ойын біткен соң команданы басып, келесісін таңдаңыз.";
+"team_color_purple" = "Күлгіндер";
+"team_color_pink" = "Қызғылттар";
+"team_color_brown" = "Қоңырлар";
+"team_color_cyan" = "Көгілдірлер";

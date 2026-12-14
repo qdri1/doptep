@@ -122,6 +122,9 @@ private enum GameRuleInfo {
             case .winnerStay6: return ("\(prefix)_4_winner_stay", 6)
             case .winnerStayUnlimited: return ("\(prefix)_4_winner_stay_unlimited", nil)
             }
+        case is GameRuleTeamManual:
+            // Manual mode has only a description, no example.
+            return prefix == "game_rule_description" ? ("game_rule_description_manual", nil) : nil
         default:
             return nil
         }

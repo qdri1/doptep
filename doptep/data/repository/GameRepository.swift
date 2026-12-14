@@ -50,6 +50,8 @@ final class GameRepository {
             ruleName = rule.rawValue
         case let rule as GameRuleTeam4:
             ruleName = rule.rawValue
+        case let rule as GameRuleTeamManual:
+            ruleName = rule.rawValue
         default:
             ruleName = ""
         }

@@ -515,3 +515,10 @@
 "team_color_black" = "Blacks";
 "team_color_white" = "Whites";
 "team_color_grey" = "Greys";
+
+"game_rule_manual" = "Tournament, teams are changed manually";
+"game_rule_description_manual" = "More than 4 teams is meant for a tournament format. You will change the teams on the pitch manually: after a game, tap a team and pick the next one.";
+"team_color_purple" = "Purples";
+"team_color_pink" = "Pinks";
+"team_color_brown" = "Browns";
+"team_color_cyan" = "Cyans";

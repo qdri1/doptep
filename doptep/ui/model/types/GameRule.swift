@@ -23,6 +23,8 @@ enum GameRuleFactory {
             return GameRuleTeam3.from(rule)
         case .team4:
             return GameRuleTeam4.from(rule)
+        case .team5, .team6, .team7, .team8, .team9, .team10, .team11, .team12:
+            return GameRuleTeamManual.from(rule)
         }
     }
 }
@@ -86,5 +88,20 @@ enum GameRuleTeam4: String, GameRule, CaseIterable {
 
     static func from(_ value: String, defaultValue: GameRuleTeam4 = .only2Games) -> GameRuleTeam4 {
         GameRuleTeam4(rawValue: value) ?? defaultValue
+    }
+}
+
+/// Single rule for 5+ teams (tournament format): teams on the pitch are changed manually.
+enum GameRuleTeamManual: String, GameRule, CaseIterable {
+    case manual
+
+    var localizationKey: String {
+        switch self {
+        case .manual: return "game_rule_manual"
+        }
+    }
+
+    static func from(_ value: String, defaultValue: GameRuleTeamManual = .manual) -> GameRuleTeamManual {
+        GameRuleTeamManual(rawValue: value) ?? defaultValue
     }
 }
