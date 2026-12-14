@@ -99,7 +99,7 @@ final class GameViewModel: ObservableObject {
             .sink { [weak self] _ in
                 // @Published emits before the new value is stored, so read it on the next main-actor turn
                 // (explicit @MainActor hop, same as the lifecycle observers above).
-                Task { @MainActor in
+                Task { @MainActor [weak self] in
                     self?.updateBillingState()
                 }
             }
