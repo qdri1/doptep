@@ -217,11 +217,7 @@ final class GameViewModel: ObservableObject {
         case .onSaveLiveGameResultClicked(let liveGameResultUiModel, let teamGoalsValue):
             onSaveLiveGameResultClicked(liveGameResultUiModel: liveGameResultUiModel, value: teamGoalsValue)
         case .onLockedBlockClicked(let source):
-            if isLive {
-                snackbarMessage = NSLocalizedString("open_activation_screen_snackbar_text", comment: "")
-            } else {
-                effect = .openPaywall(source: source)
-            }
+            effect = .openPaywall(source: source)
         case .onPremiumBadgeClicked:
             effect = .openActivatedScreen
         }
