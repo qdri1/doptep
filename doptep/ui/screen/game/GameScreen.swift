@@ -95,6 +95,7 @@ struct GameScreen: View {
                     }
                 }
                 .padding(.vertical, 16)
+                .containerRelativeFrame(.horizontal)
             }
         }
         .background(AppColor.background)
