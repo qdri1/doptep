@@ -647,7 +647,9 @@ struct GameScreen: View {
 
     private var shouldShowStreak: Bool {
         guard let gameUiModel = viewModel.uiState.gameUiModel else { return false }
-        if gameUiModel.teamQuantity == .team4 { return true }
+        if gameUiModel.teamQuantity == .team4, let rule = gameUiModel.gameRule as? GameRuleTeam4 {
+            return rule != .only2Games && rule != .roundRobin
+        }
         guard gameUiModel.teamQuantity == .team3, let rule = gameUiModel.gameRule as? GameRuleTeam3 else { return false }
         return rule == .winnerStay3 || rule == .winnerStay4 || rule == .winnerStayUnlimited
     }
