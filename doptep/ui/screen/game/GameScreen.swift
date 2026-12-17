@@ -641,6 +641,9 @@ struct GameScreen: View {
                 nextPlayingFooter
             } else if !viewModel.uiState.restTeamUiModelList.isEmpty {
                 restFooter
+            } else if viewModel.uiState.gameUiModel?.teamQuantity.isManual == true
+                        && !viewModel.uiState.lastPlayedGamesUiModelList.isEmpty {
+                lastPlayedFooter
             }
         }
     }
@@ -819,6 +822,38 @@ struct GameScreen: View {
                     }
                 }
             }
+        }
+    }
+
+    private var lastPlayedFooter: some View {
+        VStack(spacing: 10) {
+            scoreboardDivider(title: NSLocalizedString("last_played_games", comment: ""))
+
+            ForEach(viewModel.uiState.lastPlayedGamesUiModelList) { game in
+                HStack(spacing: 6) {
+                    Text(game.leftTeamName)
+                        .font(.labelSmall)
+                        .foregroundColor(.white.opacity(0.85))
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                    scoreboardTeamChip(game.leftTeamColor.color)
+
+                    Text("\(game.leftTeamGoals) - \(game.rightTeamGoals)")
+                        .font(.labelMedium)
+                        .foregroundColor(.white.opacity(0.85))
+
+                    scoreboardTeamChip(game.rightTeamColor.color)
+                    Text(game.rightTeamName)
+                        .font(.labelSmall)
+                        .foregroundColor(.white.opacity(0.85))
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+        }
+        .contentShape(Rectangle())
+        .onTapGesture {
+            viewModel.send(.onLastPlayedGamesClicked)
         }
     }
 

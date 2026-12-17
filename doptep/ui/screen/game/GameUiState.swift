@@ -11,6 +11,7 @@ struct GameUiState {
     var teamUiModelList: [TeamUiModel] = []
     var nextPlayingTeamsUiModelList: [NextPlayingTeamsUiModel] = []
     var restTeamUiModelList: [TeamUiModel] = []
+    var lastPlayedGamesUiModelList: [GameHistoryEntryUiModel] = []
     var playerUiModelList: [PlayerUiModel] = []
     var showLeftTeamOptionsDropdown: Bool = false
     var showRightTeamOptionsDropdown: Bool = false

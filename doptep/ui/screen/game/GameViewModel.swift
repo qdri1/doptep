@@ -218,6 +218,12 @@ final class GameViewModel: ObservableObject {
             onSaveLiveGameResultClicked(liveGameResultUiModel: liveGameResultUiModel, value: teamGoalsValue)
         case .onLockedBlockClicked(let source):
             effect = .openPaywall(source: source)
+        case .onLastPlayedGamesClicked:
+            if uiState.uiLimited {
+                effect = .openPaywall(source: AnalyticsSource.history)
+            } else {
+                onHistoryClicked()
+            }
         case .onPremiumBadgeClicked:
             effect = .openActivatedScreen
         }
@@ -615,8 +621,6 @@ final class GameViewModel: ObservableObject {
         }
     }
 
-    /// 5+ teams (tournament format): only records the result. Teams stay on the pitch
-    /// until the user changes them manually via the team change dropdown.
     private func finishManualGame(liveGame: LiveGameUiModel) async throws {
         saveGameHistory(liveGame)
         if liveGame.isLeftTeamWin {
@@ -1067,9 +1071,9 @@ final class GameViewModel: ObservableObject {
                 uiState.nextPlayingTeamsUiModelList = []
             }
         case .team5, .team6, .team7, .team8, .team9, .team10, .team11, .team12:
-            // Manual mode: no rotation, so there is no queue to show under the scoreboard.
             uiState.restTeamUiModelList = []
             uiState.nextPlayingTeamsUiModelList = []
+            setLastPlayedGames()
         }
     }
 
@@ -1880,6 +1884,13 @@ final class GameViewModel: ObservableObject {
         currentGameActions.removeAll()
     }
 
+    private static let lastPlayedGamesCount = 2
+
+    private func setLastPlayedGames() {
+        let history = (try? gameHistoryRepository.getGameHistory(gameId: gameId)) ?? []
+        uiState.lastPlayedGamesUiModelList = Array(history.suffix(Self.lastPlayedGamesCount).reversed())
+    }
+
     private func onHistoryClicked() {
         Task {
             do {
@@ -1891,8 +1902,6 @@ final class GameViewModel: ObservableObject {
         }
     }
 
-    /// Voice-over for a player action followed by its sound ([completion]).
-    /// Each part can be switched off on the sound settings screen.
     private func speakAction(text: String, completion: @escaping () -> Void) {
         let playActionSound = {
             if SoundSettingsStorage.isEnabled(.actionSounds) {
